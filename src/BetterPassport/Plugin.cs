@@ -1,39 +1,52 @@
+using System.Reflection;
 using BepInEx;
 using BepInEx.Logging;
+using HarmonyLib;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
 
 namespace BetterPassport;
 
-// Here are some basic resources on code style and naming conventions to help
-// you in your first CSharp plugin!
-// https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/coding-style/coding-conventions
-// https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/coding-style/identifier-names
-// https://learn.microsoft.com/en-us/dotnet/standard/design-guidelines/names-of-namespaces
-
-// The BepInAutoPlugin attribute comes from the Hamunii.BepInEx.AutoPlugin
-// NuGet package, and it will generate the BepInPlugin attribute for you!
-// For more info, see https://github.com/Hamunii/BepInEx.AutoPlugin
-
-/// <summary>
-/// The BepInEx plugin class of BetterPassport.
-/// </summary>
 [BepInAutoPlugin]
 public partial class Plugin : BaseUnityPlugin
 {
     internal static ManualLogSource Log { get; private set; } = null!;
 
+    private static readonly FieldInfo PageHandlerAccess = typeof(PauseMenuMainPage).GetField("pageHandler", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+    private static readonly FieldInfo PreviousWindowAccess = typeof(MenuWindow).GetField("previousWindow", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+
     private void Awake()
     {
-        // BepInEx gives us a logger which we can use to log information.
-        // See https://lethal.wiki/dev/fundamentals/logging
         Log = Logger;
 
-        // BepInEx also gives us a config file for easy configuration.
-        // See https://lethal.wiki/dev/intermediate/custom-configs
+        new Harmony(Info.Metadata.GUID).PatchAll();
+    }
 
-        // We can apply our hooks here.
-        // See https://lethal.wiki/dev/fundamentals/patching-code
+    [HarmonyPatch(typeof(PauseMenuMainPage), "Start")]
+    internal static class PauseMenuPassportButton
+    {
+        private static void Postfix(PauseMenuMainPage __instance)
+        {
+            Button template = __instance.m_settingsButton;
+            if (template == null) return;
 
-        // Log our awake here so we can see it in LogOutput.log file
-        Log.LogInfo($"Plugin {Name} is loaded!");
+            Button clone = Instantiate(template, template.transform.parent);
+
+            clone.name = "PassportButton";
+            clone.gameObject.SetActive(true);
+            clone.GetComponentInChildren<LocalizedText>()?.currentText = "PASSPORT";
+            clone.onClick.RemoveAllListeners();
+            clone.transform.SetSiblingIndex(template.transform.GetSiblingIndex() + 2);
+            clone.onClick.AddListener(() => {
+                if (PassportManager.instance == null) return;
+
+                (PageHandlerAccess?.GetValue(__instance) as Component)?.gameObject.SetActive(false);
+                PassportManager.instance.ToggleOpen();
+                PreviousWindowAccess?.SetValue(PassportManager.instance, null);
+            });
+
+            if (template.transform.parent.GetComponent<VerticalLayoutGroup>() == null) clone.GetComponent<RectTransform>().anchoredPosition += new Vector2(0f, -50f);
+        }
     }
 }
