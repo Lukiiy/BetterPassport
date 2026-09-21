@@ -34,8 +34,8 @@ public partial class Plugin : BaseUnityPlugin
             Button clone = Instantiate(template, template.transform.parent);
 
             clone.name = "PassportButton";
+            clone.GetComponentInChildren<LocalizedText>()?.SetIndex("PASSPORT");
             clone.gameObject.SetActive(true);
-            clone.GetComponentInChildren<LocalizedText>()?.currentText = "PASSPORT";
             clone.onClick.RemoveAllListeners();
             clone.transform.SetSiblingIndex(template.transform.GetSiblingIndex() + 2);
             clone.onClick.AddListener(() => {
