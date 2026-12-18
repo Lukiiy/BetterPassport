@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using System.Reflection;
+using HarmonyLib;
 using Newtonsoft.Json;
 using Photon.Pun;
 using UnityEngine;
@@ -22,10 +24,11 @@ public struct SlotData
 public static class CharPreset
 {
     public const int TOTAL = 3;
-    public static int ActiveSlot { get; set; } = -1;
-
     private static SlotData[]? slots;
+    public static int ActiveSlot { get; set; } = -1;
     public static string SaveFilePath => Path.Combine(Application.persistentDataPath, "charPresets.json");
+
+    private static readonly MethodInfo? ActiveBtn = AccessTools.Method(typeof(PassportManager), "SetActiveButton");
 
     private static SlotData[] Slots
     {
@@ -105,7 +108,7 @@ public static class CharPreset
         {
             if (manager.medalButton?.border is { } border) border.color = data.medal == 1 ? manager.activeBorderColor : manager.inactiveBorderColor;
 
-            manager.SetActiveButton();
+            ActiveBtn?.Invoke(manager, null);
             manager.dummy?.UpdateDummy();
         }
 
