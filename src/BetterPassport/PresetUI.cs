@@ -3,6 +3,7 @@ using Photon.Pun;
 using UnityEngine;
 using UnityEngine.UI;
 using Zorro.Core;
+using TMPro;
 
 namespace BetterPassport;
 
@@ -13,6 +14,7 @@ public static class PresetUI
     private static GameObject? presetButton;
     private static RawImage? icon;
     private static Image? border;
+    private static TMP_Text? label;
 
     [HarmonyPatch("SetOption")]
     [HarmonyPostfix]
@@ -74,7 +76,7 @@ public static class PresetUI
 
         border ??= presetButton.GetComponent<Image>();
 
-        foreach (Component text in presetButton.GetComponentsInChildren<Component>(true)) if (text.GetType().Name == "TMP_Text" || text.GetType().IsSubclassOf(typeof(Behaviour)) && text.GetType().FullName?.Contains("TextMeshPro") == true) Object.Destroy(text.gameObject);
+        foreach (TMP_Text text in presetButton.GetComponentsInChildren<TMP_Text>(true)) Object.Destroy(text.gameObject);
 
         RectTransform rect = (RectTransform) presetButton.transform;
 
@@ -102,6 +104,21 @@ public static class PresetUI
 
         icon.raycastTarget = false;
 
+        label = Object.Instantiate(manager.pageNumNext, presetButton.transform, false);
+        label.name = "Preset";
+        label.enableAutoSizing = false;
+        label.fontSize = 18f;
+        label.alignment = TextAlignmentOptions.TopLeft;
+        label.raycastTarget = false;
+
+        RectTransform labelRect = (RectTransform) label.transform;
+
+        labelRect.anchorMin = labelRect.anchorMax = labelRect.pivot = new Vector2(0f, 1f);
+        labelRect.sizeDelta = new Vector2(20f, 20f);
+        labelRect.anchoredPosition = new Vector2(4f, 6f);
+        labelRect.localScale = Vector3.one;
+        labelRect.localRotation = Quaternion.identity;
+
         Button btn = presetButton.TryGetComponent(out Button existingBtn) ? existingBtn : presetButton.AddComponent<Button>();
 
         btn.interactable = true;
@@ -121,10 +138,11 @@ public static class PresetUI
     private static void Refresh(PassportManager manager)
     {
         CustomizationOption[]? skins = Singleton<Customization>.Instance?.skins;
-        if (presetButton == null || icon == null || skins == null) return;
+        if (presetButton == null || icon == null || label == null || skins == null) return;
 
         int slot = CharPreset.ActiveSlot;
         int skinIdx = CharPreset.Has(slot) ? CharPreset.GetSaved(slot) : GameHandler.GetService<PersistentPlayerDataService>() ?.GetPlayerData(PhotonNetwork.LocalPlayer)?.customizationData.currentSkin ?? 0;
+        label.text = slot >= 0 ? (slot + 1).ToString() : "0";
         border?.color = slot < 0 ? manager.inactiveBorderColor : manager.activeBorderColor;
 
         if ((uint) skinIdx >= (uint) skins.Length) return;
