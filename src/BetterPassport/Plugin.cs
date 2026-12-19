@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Reflection;
 using BepInEx;
 using BepInEx.Logging;
@@ -12,8 +13,9 @@ public partial class Plugin : BaseUnityPlugin
 {
     internal static ManualLogSource Log { get; private set; } = null!;
 
-    private static readonly FieldInfo PageHandlerAccess = typeof(PauseMenuMainPage).GetField("pageHandler", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
-    private static readonly FieldInfo PreviousWindowAccess = typeof(MenuWindow).GetField("previousWindow", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+    private static readonly FieldInfo PageHandlerAccess = AccessTools.Field(typeof(PauseMenuMainPage), "pageHandler");
+    private static readonly FieldInfo PreviousWindowAccess = typeof(MenuWindow).GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).FirstOrDefault(f => f.FieldType == typeof(MenuWindow)); // this sucks
+    private static readonly FieldInfo SettingsBtn = AccessTools.Field(typeof(PauseMenuMainPage), "m_settingsButton");
 
     private void Awake()
     {
@@ -27,7 +29,7 @@ public partial class Plugin : BaseUnityPlugin
     {
         private static void Postfix(PauseMenuMainPage __instance)
         {
-            Button template = __instance.m_settingsButton;
+            Button? template = SettingsBtn?.GetValue(__instance) as Button;
             if (template == null) return;
 
             Button clone = Instantiate(template, template.transform.parent);
