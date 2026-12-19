@@ -28,8 +28,6 @@ public static class CharPreset
     public static int ActiveSlot { get; set; } = -1;
     public static string SaveFilePath => Path.Combine(Application.persistentDataPath, "charPresets.json");
 
-    private static readonly MethodInfo? ActiveBtn = AccessTools.Method(typeof(PassportManager), "SetActiveButton");
-
     private static SlotData[] Slots
     {
         get
@@ -108,7 +106,7 @@ public static class CharPreset
         {
             if (manager.medalButton?.border is { } border) border.color = data.medal == 1 ? manager.activeBorderColor : manager.inactiveBorderColor;
 
-            ActiveBtn?.Invoke(manager, null);
+            manager.SetButtons();
             manager.dummy?.UpdateDummy();
         }
 
