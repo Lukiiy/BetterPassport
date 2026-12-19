@@ -106,4 +106,11 @@ public static class CharPreset
 
         Debug.Log($"Loaded preset {slot + 1}");
     }
+
+    public static void GetDefault(PassportManager manager)
+    {
+        if (!Has(0)) Save(manager, 0, silent: true);
+
+        if (Has(0) && ActiveSlot < 0) ActiveSlot = 0;
+    }
 }
