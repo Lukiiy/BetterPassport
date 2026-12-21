@@ -24,8 +24,8 @@ public static class CharPreset
     private static SlotData?[]? slots;
     public static int ActiveSlot
     {
-        get => Plugin.activeSlot.Value - 1;
-        set => Plugin.activeSlot.Value = value + 1;
+        get => Mathf.Clamp(Plugin.activeSlot.Value, 0, TOTAL) - 1;
+        set => Plugin.activeSlot.Value = Mathf.Clamp(value, -1, TOTAL - 1) + 1;
     }
     public static string SaveFilePath => Path.Combine(Application.persistentDataPath, "charPresets.json");
 
