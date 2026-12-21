@@ -5,6 +5,7 @@ using BepInEx.Logging;
 using HarmonyLib;
 using UnityEngine;
 using UnityEngine.UI;
+using BepInEx.Configuration;
 
 namespace BetterPassport;
 
@@ -16,12 +17,15 @@ public partial class Plugin : BaseUnityPlugin
     private static readonly FieldInfo PageHandlerAccess = AccessTools.Field(typeof(PauseMenuMainPage), "pageHandler");
     private static readonly FieldInfo PreviousWindowAccess = typeof(MenuWindow).GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).FirstOrDefault(f => f.FieldType == typeof(MenuWindow)); // this sucks
     private static readonly FieldInfo SettingsBtn = AccessTools.Field(typeof(PauseMenuMainPage), "m_settingsButton");
+    internal static ConfigEntry<int> activeSlot = null!;
 
     private void Awake()
     {
         Log = Logger;
 
         new Harmony(Info.Metadata.GUID).PatchAll();
+
+        activeSlot = Config.Bind("Slots", "Active Slot", 1, "Last selected skin slot!");
     }
 
     [HarmonyPatch(typeof(PauseMenuMainPage), "Start")]

@@ -22,7 +22,11 @@ public static class CharPreset
 {
     public const int TOTAL = 3;
     private static SlotData?[]? slots;
-    public static int ActiveSlot { get; set; } = -1;
+    public static int ActiveSlot
+    {
+        get => Plugin.activeSlot.Value - 1;
+        set => Plugin.activeSlot.Value = value + 1;
+    }
     public static string SaveFilePath => Path.Combine(Application.persistentDataPath, "charPresets.json");
 
     private static SlotData?[] Slots
